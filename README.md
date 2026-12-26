@@ -6,6 +6,7 @@ A small paste service that exists to exercise [Greenhouse](https://github.com/br
 
 - `POST /pastes` with `{"content": "..."}` returns `201` and `{"id": "..."}`.
 - `GET /pastes/:id` returns the paste as plain text, or `404`.
+- `GET /health` returns `200` and `ok` when the paste directory is writable, or `503`.
 
 ## Develop
 

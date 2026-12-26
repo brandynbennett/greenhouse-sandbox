@@ -20,6 +20,20 @@ defmodule PasteBin.FileStoreTest do
     end
   end
 
+  describe "writable?/1" do
+    test "returns true and leaves no file behind", %{tmp_dir: dir} do
+      assert FileStore.writable?(dir) == true
+      assert File.ls!(dir) == []
+    end
+
+    test "returns false when the directory can't be created", %{tmp_dir: dir} do
+      file = Path.join(dir, "a-file")
+      File.write!(file, "")
+
+      assert FileStore.writable?(Path.join(file, "pastes")) == false
+    end
+  end
+
   describe "fetch/2" do
     test "returns :not_found for an unknown id", %{tmp_dir: dir} do
       assert FileStore.fetch(dir, "missing") == {:error, :not_found}

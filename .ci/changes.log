@@ -1,1 +1,2 @@
 Require a line in this file in every pull request.
+Add GET /health, which reports whether the paste directory is writable.

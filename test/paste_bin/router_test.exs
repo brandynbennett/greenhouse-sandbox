@@ -1,5 +1,6 @@
 defmodule PasteBin.RouterTest do
-  use ExUnit.Case, async: true
+  # Not async: the 503 test changes the application env.
+  use ExUnit.Case, async: false
 
   import Plug.Test
 
@@ -29,6 +30,27 @@ defmodule PasteBin.RouterTest do
   describe "GET /pastes/:id" do
     test "returns 404 for an unknown id" do
       assert call(:get, "/pastes/missing").status == 404
+    end
+  end
+
+  describe "GET /health" do
+    test "returns 200 ok when the paste directory is writable" do
+      conn = call(:get, "/health")
+
+      assert conn.status == 200
+      assert conn.resp_body == "ok"
+    end
+
+    @tag :tmp_dir
+    test "returns 503 when the paste directory is not writable", %{tmp_dir: tmp_dir} do
+      file = Path.join(tmp_dir, "a-file")
+      File.write!(file, "")
+      store_dir = Application.fetch_env!(:paste_bin, :store_dir)
+      on_exit(fn -> Application.put_env(:paste_bin, :store_dir, store_dir) end)
+      # A directory cannot be created under a file, even by root.
+      Application.put_env(:paste_bin, :store_dir, Path.join(file, "pastes"))
+
+      assert call(:get, "/health").status == 503
     end
   end
 
