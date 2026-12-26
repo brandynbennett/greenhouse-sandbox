@@ -69,6 +69,6 @@ defmodule PasteBin.RouterStoreFailureTest do
 
     assert conn.status == 503
     assert Jason.decode!(conn.resp_body) == %{"error" => "could not save paste"}
-    assert log =~ "Could not save paste"
+    assert log =~ ~r/Could not save paste: .+ \((eexist|enotdir)\)/
   end
 end
