@@ -22,7 +22,17 @@ defmodule PasteBin.FileStoreTest do
 
   describe "fetch/2" do
     test "returns :not_found for an unknown id", %{tmp_dir: dir} do
-      assert FileStore.fetch(dir, "missing") == {:error, :not_found}
+      assert FileStore.fetch(dir, "AAAAAAAAAAAA") == {:error, :not_found}
+    end
+
+    test "returns :not_found for an id put/2 could not have generated", %{tmp_dir: dir} do
+      store = Path.join(dir, "pastes")
+      File.mkdir_p!(store)
+      File.write!(Path.join(dir, "secret"), "secret")
+
+      for id <- ["../secret", "short", "AAAAAAAAAAAA\n"] do
+        assert FileStore.fetch(store, id) == {:error, :not_found}
+      end
     end
   end
 end

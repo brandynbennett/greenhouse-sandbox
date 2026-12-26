@@ -30,6 +30,13 @@ defmodule PasteBin.RouterTest do
     test "returns 404 for an unknown id" do
       assert call(:get, "/pastes/missing").status == 404
     end
+
+    test "returns 404 for an id that escapes the paste directory" do
+      conn = call(:get, "/pastes/..%2F..%2Fmix.exs")
+
+      assert conn.status == 404
+      assert conn.resp_body == ""
+    end
   end
 
   test "returns 404 for an unknown route" do
