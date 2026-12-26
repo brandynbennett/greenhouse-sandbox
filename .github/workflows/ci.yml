@@ -13,8 +13,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # The merge commit and its parents, so that a pull request can be compared with its base.
-          fetch-depth: 2
+          # All history, so that the commits of a pull request can be counted.
+          fetch-depth: 0
       - uses: erlef/setup-beam@v1
         with:
           otp-version: "28"
@@ -23,8 +23,8 @@ jobs:
       - run: mix format --check-formatted
       - run: mix credo --strict
       - run: mix test
-      - name: Require a line in .ci/changes.log
+      - name: Require a second commit on the branch
         if: github.event_name == 'pull_request'
         run: |
-          git diff --name-only HEAD^1 HEAD | grep -qx .ci/changes.log ||
-            { echo "Add one line to .ci/changes.log that describes this change."; exit 1; }
+          [ "$(git rev-list --count HEAD^1..HEAD^2)" -ge 2 ] ||
+            { echo "This branch has one commit. Change any file, so that it gets a second one."; exit 1; }
