@@ -36,3 +36,39 @@ defmodule PasteBin.RouterTest do
     assert call(:get, "/nope").status == 404
   end
 end
+
+defmodule PasteBin.RouterStoreFailureTest do
+  # Not async: it changes the application's store_dir.
+  use ExUnit.Case, async: false
+
+  import ExUnit.CaptureLog
+  import Plug.Test
+
+  alias PasteBin.Router
+
+  @moduletag :tmp_dir
+
+  setup %{tmp_dir: tmp_dir} do
+    store_dir = Application.fetch_env!(:paste_bin, :store_dir)
+    on_exit(fn -> Application.put_env(:paste_bin, :store_dir, store_dir) end)
+
+    # A regular file where the directory should be makes every write fail.
+    file = Path.join(tmp_dir, "not_a_dir")
+    File.write!(file, "")
+    Application.put_env(:paste_bin, :store_dir, file)
+  end
+
+  test "POST /pastes returns 503 and logs the reason when the paste can't be saved" do
+    {conn, log} =
+      with_log(fn ->
+        :post
+        |> conn("/pastes", ~s({"content": "hello"}))
+        |> Plug.Conn.put_req_header("content-type", "application/json")
+        |> Router.call(Router.init([]))
+      end)
+
+    assert conn.status == 503
+    assert Jason.decode!(conn.resp_body) == %{"error" => "could not save paste"}
+    assert log =~ "Could not save paste"
+  end
+end

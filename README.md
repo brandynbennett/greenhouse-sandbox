@@ -4,7 +4,7 @@ A small paste service that exists to exercise [Greenhouse](https://github.com/br
 
 ## API
 
-- `POST /pastes` with `{"content": "..."}` returns `201` and `{"id": "..."}`.
+- `POST /pastes` with `{"content": "..."}` returns `201` and `{"id": "..."}`, or `503` and `{"error": "..."}` if the paste can't be saved.
 - `GET /pastes/:id` returns the paste as plain text, or `404`.
 
 ## Develop
