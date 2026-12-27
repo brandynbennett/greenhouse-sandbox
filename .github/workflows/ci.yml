@@ -12,6 +12,8 @@ jobs:
       MIX_ENV: test
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: erlef/setup-beam@v1
         with:
           otp-version: "28"
@@ -20,3 +22,8 @@ jobs:
       - run: mix format --check-formatted
       - run: mix credo --strict
       - run: mix test
+      - name: Require a second commit on the branch
+        if: github.event_name == 'pull_request'
+        run: |
+          [ "$(git rev-list --count HEAD^1..HEAD^2)" -ge 2 ] ||
+            { echo "This branch has one commit. Change any file, so that it gets a second one."; exit 1; }
