@@ -4,9 +4,11 @@ defmodule PasteBin.Router do
   """
 
   use Plug.Router
+  use Plug.ErrorHandler
 
   alias PasteBin.FileStore
 
+  plug :nosniff
   plug Plug.Parsers, parsers: [:json], json_decoder: Jason
   plug :match
   plug :dispatch
@@ -22,6 +24,13 @@ defmodule PasteBin.Router do
   match _ do
     send_resp(conn, 404, "")
   end
+
+  # A raised exception is answered from the conn as it was before the plugs ran,
+  # so the header has to be set again here.
+  @impl Plug.ErrorHandler
+  def handle_errors(conn, _error), do: conn |> nosniff([]) |> send_resp(conn.status, "")
+
+  defp nosniff(conn, _opts), do: put_resp_header(conn, "x-content-type-options", "nosniff")
 
   defp create(conn, %{"content" => content}) when is_binary(content) do
     {:ok, id} = FileStore.put(store_dir(), content)
