@@ -30,6 +30,20 @@ defmodule PasteBin.RouterTest do
     test "returns 404 for an unknown id" do
       assert call(:get, "/pastes/missing").status == 404
     end
+
+    test "returns 404 for an id that reaches a file outside the store" do
+      store = Application.fetch_env!(:paste_bin, :store_dir)
+      name = "outside-#{System.unique_integer([:positive])}"
+      outside = Path.join(Path.dirname(store), name)
+      File.mkdir_p!(store)
+      File.write!(outside, "secret")
+      on_exit(fn -> File.rm!(outside) end)
+
+      conn = call(:get, "/pastes/..%2F#{name}")
+
+      assert conn.status == 404
+      assert conn.resp_body == ""
+    end
   end
 
   test "returns 404 for an unknown route" do
