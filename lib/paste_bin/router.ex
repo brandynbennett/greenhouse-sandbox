@@ -7,6 +7,7 @@ defmodule PasteBin.Router do
 
   alias PasteBin.FileStore
 
+  plug :nosniff
   plug Plug.Parsers, parsers: [:json], json_decoder: Jason
   plug :match
   plug :dispatch
@@ -22,6 +23,8 @@ defmodule PasteBin.Router do
   match _ do
     send_resp(conn, 404, "")
   end
+
+  defp nosniff(conn, _opts), do: put_resp_header(conn, "x-content-type-options", "nosniff")
 
   defp create(conn, %{"content" => content}) when is_binary(content) do
     {:ok, id} = FileStore.put(store_dir(), content)
