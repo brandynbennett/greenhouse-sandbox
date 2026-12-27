@@ -7,6 +7,8 @@ A small paste service that exists to exercise [Greenhouse](https://github.com/br
 - `POST /pastes` with `{"content": "..."}` returns `201` and `{"id": "..."}`.
 - `GET /pastes/:id` returns the paste as plain text, or `404`.
 
+The `201`, `200`, `404` and `422` responses send `X-Content-Type-Options: nosniff`, so browsers keep the declared content type.
+
 ## Develop
 
 ```shell
