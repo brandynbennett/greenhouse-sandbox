@@ -1,0 +1,1 @@
+- Paste responses now send `X-Content-Type-Options: nosniff` so browsers do not sniff paste content as HTML.
