@@ -12,23 +12,38 @@ defmodule PasteBin.RouterTest do
     |> Router.call(Router.init([]))
   end
 
+  defp nosniff?(conn),
+    do: Plug.Conn.get_resp_header(conn, "x-content-type-options") == ["nosniff"]
+
   describe "POST /pastes" do
     test "creates a paste that GET /pastes/:id returns" do
       conn = call(:post, "/pastes", ~s({"content": "hello"}))
       %{"id" => id} = Jason.decode!(conn.resp_body)
 
       assert conn.status == 201
-      assert call(:get, "/pastes/#{id}").resp_body == "hello"
+      assert nosniff?(conn)
+
+      conn = call(:get, "/pastes/#{id}")
+
+      assert conn.status == 200
+      assert conn.resp_body == "hello"
+      assert nosniff?(conn)
     end
 
     test "returns 422 without content" do
-      assert call(:post, "/pastes", ~s({})).status == 422
+      conn = call(:post, "/pastes", ~s({}))
+
+      assert conn.status == 422
+      assert nosniff?(conn)
     end
   end
 
   describe "GET /pastes/:id" do
     test "returns 404 for an unknown id" do
-      assert call(:get, "/pastes/missing").status == 404
+      conn = call(:get, "/pastes/missing")
+
+      assert conn.status == 404
+      assert nosniff?(conn)
     end
   end
 
