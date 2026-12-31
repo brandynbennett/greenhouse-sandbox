@@ -32,6 +32,20 @@ defmodule PasteBin.RouterTest do
     end
   end
 
+  test "forbids content sniffing on every paste response" do
+    created = call(:post, "/pastes", ~s({"content": "<script></script>"}))
+    %{"id" => id} = Jason.decode!(created.resp_body)
+
+    for conn <- [
+          created,
+          call(:post, "/pastes", ~s({})),
+          call(:get, "/pastes/#{id}"),
+          call(:get, "/pastes/missing")
+        ] do
+      assert Plug.Conn.get_resp_header(conn, "x-content-type-options") == ["nosniff"]
+    end
+  end
+
   test "returns 404 for an unknown route" do
     assert call(:get, "/nope").status == 404
   end
