@@ -21,8 +21,34 @@ defmodule PasteBin.FileStoreTest do
   end
 
   describe "fetch/2" do
+    test "reads an id that contains - and _", %{tmp_dir: dir} do
+      File.write!(Path.join(dir, "aZ09-_aZ09-_"), "content")
+
+      assert FileStore.fetch(dir, "aZ09-_aZ09-_") == {:ok, "content"}
+    end
+
     test "returns :not_found for an unknown id", %{tmp_dir: dir} do
-      assert FileStore.fetch(dir, "missing") == {:error, :not_found}
+      assert FileStore.fetch(dir, "AAAAAAAAAAAA") == {:error, :not_found}
+    end
+
+    test "returns :not_found for a malformed id, even if its file exists", %{tmp_dir: dir} do
+      store = Path.join(dir, "pastes")
+      File.mkdir_p!(store)
+
+      ids = [
+        "../secret-file",
+        "aaaaaaaaaaa",
+        "aaaaaaaaaaaaa",
+        "aaaaaaaaaaa.",
+        "aaaaaaaaaaa+",
+        "aaaaaaaaaaaa\n"
+      ]
+
+      for id <- ids do
+        File.write!(Path.join(store, id), "content")
+
+        assert FileStore.fetch(store, id) == {:error, :not_found}, inspect(id)
+      end
     end
   end
 end
