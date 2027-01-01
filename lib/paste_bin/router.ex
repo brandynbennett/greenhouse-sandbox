@@ -1,6 +1,7 @@
 defmodule PasteBin.Router do
   @moduledoc """
-  HTTP API: `POST /pastes` creates a paste, `GET /pastes/:id` reads one.
+  HTTP API: `POST /pastes` creates a paste, `GET /pastes/:id` reads one,
+  `DELETE /pastes/:id` removes one.
   """
 
   use Plug.Router
@@ -19,6 +20,10 @@ defmodule PasteBin.Router do
     conn |> put_resp_content_type("text/plain") |> show(FileStore.fetch(store_dir(), id))
   end
 
+  delete "/pastes/:id" do
+    remove(conn, FileStore.delete(store_dir(), id))
+  end
+
   match _ do
     send_resp(conn, 404, "")
   end
@@ -32,6 +37,9 @@ defmodule PasteBin.Router do
 
   defp show(conn, {:ok, content}), do: send_resp(conn, 200, content)
   defp show(conn, {:error, :not_found}), do: send_resp(conn, 404, "")
+
+  defp remove(conn, :ok), do: send_resp(conn, 204, "")
+  defp remove(conn, {:error, :not_found}), do: send_resp(conn, 404, "")
 
   defp store_dir, do: Application.fetch_env!(:paste_bin, :store_dir)
 end

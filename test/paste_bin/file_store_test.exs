@@ -25,4 +25,27 @@ defmodule PasteBin.FileStoreTest do
       assert FileStore.fetch(dir, "missing") == {:error, :not_found}
     end
   end
+
+  describe "delete/2" do
+    test "removes the paste", %{tmp_dir: dir} do
+      {:ok, id} = FileStore.put(dir, "hello")
+
+      assert FileStore.delete(dir, id) == :ok
+      assert FileStore.fetch(dir, id) == {:error, :not_found}
+      assert FileStore.delete(dir, id) == {:error, :not_found}
+    end
+
+    test "never removes a file outside the directory", %{tmp_dir: tmp_dir} do
+      dir = Path.join(tmp_dir, "store")
+      outside = Path.join(tmp_dir, "outside")
+      File.mkdir_p!(dir)
+      File.write!(outside, "keep")
+
+      for id <- ["../outside", "..", ".", "", "outside\n"] do
+        assert FileStore.delete(dir, id) == {:error, :not_found}
+      end
+
+      assert File.read!(outside) == "keep"
+    end
+  end
 end
