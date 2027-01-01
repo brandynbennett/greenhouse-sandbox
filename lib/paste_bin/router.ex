@@ -30,7 +30,10 @@ defmodule PasteBin.Router do
 
   defp create(conn, _params), do: send_resp(conn, 422, "")
 
-  defp show(conn, {:ok, content}), do: send_resp(conn, 200, content)
+  defp show(conn, {:ok, content}) do
+    conn |> put_resp_header("cache-control", "no-store") |> send_resp(200, content)
+  end
+
   defp show(conn, {:error, :not_found}), do: send_resp(conn, 404, "")
 
   defp store_dir, do: Application.fetch_env!(:paste_bin, :store_dir)

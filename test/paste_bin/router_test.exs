@@ -27,6 +27,16 @@ defmodule PasteBin.RouterTest do
   end
 
   describe "GET /pastes/:id" do
+    test "sends Cache-Control: no-store with the paste" do
+      created = call(:post, "/pastes", ~s({"content": "hello"}))
+      %{"id" => id} = Jason.decode!(created.resp_body)
+
+      conn = call(:get, "/pastes/#{id}")
+
+      assert conn.status == 200
+      assert Plug.Conn.get_resp_header(conn, "cache-control") == ["no-store"]
+    end
+
     test "returns 404 for an unknown id" do
       assert call(:get, "/pastes/missing").status == 404
     end
