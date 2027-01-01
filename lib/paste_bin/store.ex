@@ -19,4 +19,15 @@ defmodule PasteBin.Store do
   """
   @callback fetch(store :: term, id :: String.t()) ::
               {:ok, String.t()} | {:error, :not_found | term}
+
+  @id_bytes 9
+
+  @doc """
+  Returns a random paste id: 12 URL-safe characters. Ids are part of the HTTP
+  API, so every implementation takes them from here.
+  """
+  @spec new_id() :: String.t()
+  def new_id do
+    @id_bytes |> :crypto.strong_rand_bytes() |> Base.url_encode64(padding: false)
+  end
 end

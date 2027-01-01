@@ -5,15 +5,13 @@ defmodule PasteBin.FileStore do
 
   @behaviour PasteBin.Store
 
-  @id_bytes 9
-
   @impl true
   @doc """
   Writes `content` to a new file in `dir` and returns the new paste's id.
   """
   @spec put(Path.t(), String.t()) :: {:ok, String.t()} | {:error, File.posix()}
   def put(dir, content) do
-    id = @id_bytes |> :crypto.strong_rand_bytes() |> Base.url_encode64(padding: false)
+    id = PasteBin.Store.new_id()
 
     with :ok <- File.mkdir_p(dir),
          :ok <- File.write(Path.join(dir, id), content) do
