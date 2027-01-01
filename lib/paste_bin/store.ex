@@ -7,6 +7,15 @@ defmodule PasteBin.Store do
   between stores. An implementation reads its own settings from config.
   """
 
+  @id_bytes 9
+
+  @doc """
+  Returns a new random paste id, for an implementation to name a paste with.
+  The id is URL-safe, so it can go into a URL path.
+  """
+  @spec new_id() :: String.t()
+  def new_id, do: @id_bytes |> :crypto.strong_rand_bytes() |> Base.url_encode64(padding: false)
+
   @doc """
   Stores `content` as a new paste and returns its id.
   """
