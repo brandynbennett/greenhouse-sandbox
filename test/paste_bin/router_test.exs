@@ -36,3 +36,41 @@ defmodule PasteBin.RouterTest do
     assert call(:get, "/nope").status == 404
   end
 end
+
+defmodule PasteBin.RouterStoreTest do
+  # Changes the application env, so it can't run beside other tests.
+  use ExUnit.Case, async: false
+
+  import Plug.Test
+
+  alias PasteBin.Router
+
+  defmodule StubStore do
+    @behaviour PasteBin.Store
+
+    @impl PasteBin.Store
+    def put(_content), do: {:ok, "stub-id"}
+
+    @impl PasteBin.Store
+    def fetch(id), do: {:ok, "stub content for #{id}"}
+  end
+
+  setup do
+    store = Application.fetch_env!(:paste_bin, :store)
+    Application.put_env(:paste_bin, :store, StubStore)
+    on_exit(fn -> Application.put_env(:paste_bin, :store, store) end)
+  end
+
+  test "stores and reads pastes through the configured :store" do
+    created =
+      :post
+      |> conn("/pastes", ~s({"content": "hello"}))
+      |> Plug.Conn.put_req_header("content-type", "application/json")
+      |> Router.call(Router.init([]))
+
+    fetched = Router.call(conn(:get, "/pastes/abc"), Router.init([]))
+
+    assert Jason.decode!(created.resp_body) == %{"id" => "stub-id"}
+    assert fetched.resp_body == "stub content for abc"
+  end
+end
