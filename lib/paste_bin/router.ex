@@ -5,8 +5,6 @@ defmodule PasteBin.Router do
 
   use Plug.Router
 
-  alias PasteBin.FileStore
-
   plug Plug.Parsers, parsers: [:json], json_decoder: Jason
   plug :match
   plug :dispatch
@@ -16,7 +14,7 @@ defmodule PasteBin.Router do
   end
 
   get "/pastes/:id" do
-    conn |> put_resp_content_type("text/plain") |> show(FileStore.fetch(store_dir(), id))
+    conn |> put_resp_content_type("text/plain") |> show(store().fetch(id))
   end
 
   match _ do
@@ -24,7 +22,7 @@ defmodule PasteBin.Router do
   end
 
   defp create(conn, %{"content" => content}) when is_binary(content) do
-    {:ok, id} = FileStore.put(store_dir(), content)
+    {:ok, id} = store().put(content)
     conn |> put_resp_content_type("application/json") |> send_resp(201, Jason.encode!(%{id: id}))
   end
 
@@ -33,5 +31,5 @@ defmodule PasteBin.Router do
   defp show(conn, {:ok, content}), do: send_resp(conn, 200, content)
   defp show(conn, {:error, :not_found}), do: send_resp(conn, 404, "")
 
-  defp store_dir, do: Application.fetch_env!(:paste_bin, :store_dir)
+  defp store, do: Application.fetch_env!(:paste_bin, :store)
 end

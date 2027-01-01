@@ -20,6 +20,16 @@ defmodule PasteBin.FileStoreTest do
     end
   end
 
+  describe "put/1" do
+    test "writes to the configured :store_dir" do
+      {:ok, id} = FileStore.put("hello")
+      dir = Application.fetch_env!(:paste_bin, :store_dir)
+
+      assert FileStore.fetch(dir, id) == {:ok, "hello"}
+      assert FileStore.fetch(id) == {:ok, "hello"}
+    end
+  end
+
   describe "fetch/2" do
     test "returns :not_found for an unknown id", %{tmp_dir: dir} do
       assert FileStore.fetch(dir, "missing") == {:error, :not_found}
