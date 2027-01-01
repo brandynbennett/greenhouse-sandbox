@@ -3,8 +3,11 @@ defmodule PasteBin.FileStore do
   Stores each paste as one file in a directory, named by the paste's id.
   """
 
+  @behaviour PasteBin.Store
+
   @id_bytes 9
 
+  @impl true
   @doc """
   Writes `content` to a new file in `dir` and returns the new paste's id.
   """
@@ -18,6 +21,7 @@ defmodule PasteBin.FileStore do
     end
   end
 
+  @impl true
   @doc """
   Reads the paste with `id` from `dir`.
   """
