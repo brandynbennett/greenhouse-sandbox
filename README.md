@@ -6,6 +6,7 @@ A small paste service that exists to exercise [Greenhouse](https://github.com/br
 
 - `POST /pastes` with `{"content": "..."}` returns `201` and `{"id": "..."}`.
 - `GET /pastes/:id` returns the paste as plain text, or `404`.
+- `DELETE /pastes/:id` permanently removes the paste and returns `204`, or `404`.
 
 ## Develop
 

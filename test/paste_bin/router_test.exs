@@ -32,6 +32,31 @@ defmodule PasteBin.RouterTest do
     end
   end
 
+  describe "DELETE /pastes/:id" do
+    test "removes the paste" do
+      %{"id" => id} = Jason.decode!(call(:post, "/pastes", ~s({"content": "hello"})).resp_body)
+
+      conn = call(:delete, "/pastes/#{id}")
+
+      assert conn.status == 204
+      assert conn.resp_body == ""
+      assert call(:get, "/pastes/#{id}").status == 404
+      assert call(:delete, "/pastes/#{id}").status == 404
+    end
+
+    test "returns 404 for an encoded path and leaves the file outside the store" do
+      store_dir = Application.fetch_env!(:paste_bin, :store_dir)
+      name = "outside-#{System.unique_integer([:positive])}"
+      outside = Path.join(Path.dirname(store_dir), name)
+      File.mkdir_p!(store_dir)
+      File.write!(outside, "keep")
+      on_exit(fn -> File.rm(outside) end)
+
+      assert call(:delete, "/pastes/..%2F#{name}").status == 404
+      assert File.read!(outside) == "keep"
+    end
+  end
+
   test "returns 404 for an unknown route" do
     assert call(:get, "/nope").status == 404
   end
